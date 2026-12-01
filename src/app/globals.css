@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Kalnia:wght@200;300;400;500;600;700&family=Onest:wght@300;400;500;600;700&family=Playwrite+US+Trad:wght@400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-1: #fcf8f3; /* cream background */
+  --color-2: #720808; /* oxblood text & deep ground */
+  --color-3: #a10728; /* crimson accent, buttons, headings */
+  --color-4: #fec6d3; /* pink panels & footer */
+  --color-5: #f6e6e5; /* blush panels */
+  --color-6: #bad4ed; /* powder blue */
+  --color-7: #dae9f7; /* pale blue */
+  --color-8: #efe4d8; /* linen neutral */
+
+  --font-kalnia: 'Kalnia', serif;
+  --font-onest: 'Onest', sans-serif;
+  --font-playwrite: 'Playwrite US Trad', cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-1);
+  color: var(--color-2);
+  font-family: var(--font-onest);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: var(--color-1);
+  color: var(--color-2);
+}
+
+/* Custom arch border radius */
+.arch-top {
+  border-radius: 9999px 9999px 0 0;
+}
+
+.arch-full {
+  border-radius: 9999px;
+}
+
+/* Custom button styles from softlife */
+.btn-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background-color: var(--color-3);
+  color: var(--color-1);
+  border-radius: 9999px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+  border: 1px solid var(--color-3);
+}
+
+.btn-pill-primary:hover {
+  background-color: var(--color-2);
+  border-color: var(--color-2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(114, 8, 8, 0.25);
+}
+
+.btn-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background-color: transparent;
+  color: var(--color-3);
+  border: 1px solid var(--color-3);
+  border-radius: 9999px;
+  transition: all 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.btn-pill-outline:hover {
+  background-color: var(--color-3);
+  color: var(--color-1);
+  transform: translateY(-2px);
+}
+
+/* Floating animation */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+/* Star twinkle */
+@keyframes starTwinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.35) rotate(45deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(161, 7, 40, 0.6));
+  }
+}
+
+.animate-twinkle {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+/* Gingham background pattern */
+.bg-gingham {
+  background-color: var(--color-1);
+  background-image: 
+    linear-gradient(90deg, rgba(186, 212, 237, 0.45) 50%, transparent 50%),
+    linear-gradient(rgba(186, 212, 237, 0.45) 50%, transparent 50%);
+  background-size: 28px 28px;
+}
+
+/* Stripes background pattern */
+.bg-stripes {
+  background-color: var(--color-1);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-7),
+    var(--color-7) 16px,
+    var(--color-1) 16px,
+    var(--color-1) 32px
+  );
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 7, 40, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 7, 40, 0.5);
+}
