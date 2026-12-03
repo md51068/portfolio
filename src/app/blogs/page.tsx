@@ -9,11 +9,8 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Search,
-  Sparkles,
   Type,
   X,
 } from "lucide-react";
@@ -35,37 +32,27 @@ const BLOG_TYPES: Array<"All" | BlogTypeCategory> = [
   "Reading",
 ];
 
-function parseMinutes(readTime: string): number {
-  const m = parseInt(readTime, 10);
-  return Number.isNaN(m) ? 5 : m;
-}
-
 export default function BlogsPage() {
   const [selectedType, setSelectedType] = useState<"All" | BlogTypeCategory>(
     "All"
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"featured" | "shortest">("featured");
-  const [onlySaved, setOnlySaved] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [activePost, setActivePost] = useState<BlogPost | null>(null);
   const [modalProgress, setModalProgress] = useState(0);
   const [largeText, setLargeText] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
-  const spotlightImgRef = useRef<HTMLImageElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  const featuredPost = blogPosts[spotlightIndex];
+  const ideaStageRef = useRef<HTMLElement>(null);
+  const revealWrapRef = useRef<HTMLDivElement>(null);
+  const ideaTitleRef = useRef<HTMLDivElement>(null);
+  const masterpieceTitleRef = useRef<HTMLHeadingElement>(null);
+  const directoryRef = useRef<HTMLElement>(null);
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = blogPosts.filter((post) => {
+    return blogPosts.filter((post) => {
       if (selectedType !== "All" && post.blogType !== selectedType) return false;
-      if (onlySaved && !savedIds.includes(post.id)) return false;
       if (!q) return true;
       return (
         post.title.toLowerCase().includes(q) ||
@@ -75,13 +62,7 @@ export default function BlogsPage() {
         post.blogType.toLowerCase().includes(q)
       );
     });
-    if (sortBy === "shortest") {
-      return [...list].sort(
-        (a, b) => parseMinutes(a.readTime) - parseMinutes(b.readTime)
-      );
-    }
-    return list;
-  }, [selectedType, searchQuery, sortBy, onlySaved, savedIds]);
+  }, [selectedType, searchQuery]);
 
   const toggleSave = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -90,202 +71,84 @@ export default function BlogsPage() {
     );
   };
 
-  // Master page & scroll choreography
+  // GSAP ScrollTrigger Choreography
   useEffect(() => {
     if (typeof window === "undefined") return;
     gsap.registerPlugin(ScrollTrigger);
 
-    const container = pageRef.current;
-    if (!container) return;
-
     const mm = gsap.matchMedia();
+
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // 1. Page reading progress bar scrubbed from top to bottom
-      if (progressBarRef.current) {
-        gsap.fromTo(
-          progressBarRef.current,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              id: "blogs:progress",
-              trigger: container,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.2,
-            },
-          }
-        );
-      }
+      // 1. Pinned "FROM AN IDEA" -> "TO A MASTERPIECE" Scroll Reveal
+      const stage = ideaStageRef.current;
+      const revealWrap = revealWrapRef.current;
+      const ideaTitle = ideaTitleRef.current;
+      const masterTitle = masterpieceTitleRef.current;
 
-      // 2. Signature rule draw-in
-      const ruleLines = container.querySelectorAll(".blogs__rule-line");
-      if (ruleLines.length) {
-        gsap.from(ruleLines, {
-          scaleX: 0,
-          duration: 1.2,
-          ease: "power3.inOut",
-          stagger: 0.1,
-        });
-      }
-
-      // 3. Hero entrance & embolden morph
-      gsap.fromTo(
-        ".blogs__hero-item",
-        { y: 34, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.95,
-          stagger: 0.1,
-          ease: "expo.out",
-        }
-      );
-
-      const emboldenWord = container.querySelector(".blogs__embolden");
-      if (emboldenWord) {
-        gsap.fromTo(
-          emboldenWord,
-          { fontWeight: 200, letterSpacing: "0.04em" },
-          {
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            duration: 1.3,
-            delay: 0.25,
-            ease: "power3.inOut",
-          }
-        );
-      }
-
-      // 4. Kinetic horizontal marquee scrubbed on scroll
-      const marquee = container.querySelector(".blogs__marquee-track");
-      if (marquee) {
-        gsap.fromTo(
-          marquee,
-          { xPercent: 4 },
-          {
-            xPercent: -22,
-            ease: "none",
-            scrollTrigger: {
-              id: "blogs:marquee",
-              trigger: marquee,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          }
-        );
-      }
-
-      // 5. Cross-navigation banner parallax lift
-      const crossBanner = container.querySelector(".blogs__cross-banner");
-      if (crossBanner) {
-        gsap.from(crossBanner, {
-          y: 60,
-          scale: 0.96,
-          opacity: 0,
-          duration: 1.1,
-          ease: "expo.out",
+      if (stage && revealWrap && ideaTitle && masterTitle) {
+        const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: crossBanner,
-            start: "top 90%",
-            once: true,
+            id: "blogs:idea-reveal",
+            trigger: stage,
+            start: "top top",
+            end: "+=135%",
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65,
+            invalidateOnRefresh: true,
           },
         });
+
+        tl.fromTo(
+          revealWrap,
+          { clipPath: "inset(78% 23% 0% 23%)" },
+          { clipPath: "inset(6% 4% 0% 4%)", ease: "power2.inOut", duration: 1 },
+          0
+        )
+          .fromTo(
+            ideaTitle,
+            { y: 0, opacity: 1 },
+            { y: -45, opacity: 0.15, ease: "power1.in", duration: 0.7 },
+            0
+          )
+          .fromTo(
+            masterTitle,
+            { y: 40, opacity: 0, scale: 0.96 },
+            { y: 0, opacity: 1, scale: 1, ease: "power2.out", duration: 0.75 },
+            0.2
+          );
       }
     });
 
-    const refreshId = setTimeout(() => ScrollTrigger.refresh(), 120);
+    const refreshId = setTimeout(() => ScrollTrigger.refresh(), 160);
     return () => {
       clearTimeout(refreshId);
       mm.revert();
     };
   }, []);
 
-  // Spotlight transition choreography when cycling featured essay
+  // Re-animate essay cards cleanly on category change
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const stage = spotlightRef.current;
-    const img = spotlightImgRef.current;
-    if (!stage) return;
-
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        stage.querySelectorAll(".spotlight__stagger"),
-        { y: 22, opacity: 0 },
+        ".blogs__editorial-card",
+        { y: 30, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.75,
+          duration: 0.65,
           stagger: 0.07,
           ease: "power3.out",
+          clearProps: "transform",
         }
       );
-      if (img) {
-        gsap.fromTo(
-          img,
-          { scale: 1.16, clipPath: "inset(18% 0% 0% 0%)" },
-          {
-            scale: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.05,
-            ease: "expo.out",
-          }
-        );
-      }
-    }, spotlightRef);
+    }, directoryRef);
 
     return () => ctx.revert();
-  }, [spotlightIndex]);
-
-  // Cards setdown choreography whenever filter / search / sort changes
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
-    const grid = gridRef.current;
-    if (!grid) return;
-
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>(".blogs__card"));
-    if (!cards.length) return;
-
-    const ctx = gsap.context(() => {
-      cards.forEach((card, i) => {
-        gsap.fromTo(
-          card,
-          {
-            y: 64,
-            rotation: i % 2 === 0 ? -2.8 : 2.8,
-            scale: 0.94,
-            opacity: 0,
-          },
-          {
-            y: 0,
-            rotation: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 1.05,
-            delay: (i % 3) * 0.08,
-            ease: "expo.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 92%",
-              once: true,
-            },
-          }
-        );
-      });
-    }, gridRef);
-
-    const refreshId = setTimeout(() => ScrollTrigger.refresh(), 80);
-    return () => {
-      clearTimeout(refreshId);
-      ctx.revert();
-    };
   }, [filteredPosts]);
 
-  // Keyboard navigation in Reader modal
+  // Modal keyboard controls
   useEffect(() => {
     if (!activePost) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -305,29 +168,6 @@ export default function BlogsPage() {
     setActivePost(blogPosts[nextIdx]);
   };
 
-  const handleCardPointerMove = (e: React.MouseEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -5;
-    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
-    gsap.to(el, {
-      rotateX: rx,
-      rotateY: ry,
-      transformPerspective: 900,
-      duration: 0.4,
-      ease: "power2.out",
-    });
-  };
-
-  const handleCardPointerLeave = (e: React.MouseEvent<HTMLElement>) => {
-    gsap.to(e.currentTarget, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.6,
-      ease: "expo.out",
-    });
-  };
-
   const handleModalScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const max = el.scrollHeight - el.clientHeight;
@@ -342,341 +182,179 @@ export default function BlogsPage() {
     <div
       ref={pageRef}
       className="min-h-screen flex flex-col"
-      style={{ backgroundColor: "var(--color-1)", color: "var(--color-2)" }}
+      style={{ backgroundColor: "#fcf8f2", color: "#2d2926" }}
     >
-      {/* Top Scroll Reading Progress Line */}
-      <div
-        className="fixed top-0 left-0 right-0 h-[3px] z-[60] pointer-events-none origin-left"
-        style={{
-          backgroundColor: "var(--color-3)",
-          transform: "scaleX(0)",
-        }}
-        ref={progressBarRef}
-        aria-hidden="true"
-      />
-
       <Navbar />
 
-      <main className="flex-1 pt-28 sm:pt-36 pb-20">
-        {/* Page Header with Drawn Rule + Embolden Title */}
+      <main className="flex-1">
+        {/* ================================================================
+            PART 1: "FROM AN IDEA" -> "TO A MASTERPIECE" SCROLL REVEAL
+            (Aligned Architectural Pencil Sketch -> Expanding Full-Color Sanctuary)
+        ================================================================ */}
         <section
-          style={{
-            paddingLeft: "var(--space-1)",
-            paddingRight: "var(--space-1)",
-          }}
+          ref={ideaStageRef}
+          className="relative w-full h-[100svh] overflow-hidden select-none"
+          style={{ backgroundColor: "#fcf8f2" }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <Link
-              href="/"
-              className="blogs__hero-item inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-oxblood/70 hover:text-crimson transition-colors"
+          {/* Base Layer: Architectural Pencil Sketch */}
+          <img
+            src="/images/idea-sketch.jpg"
+            alt="Architectural pencil study of the sunlit arched sanctuary"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+
+          {/* Centered Dark Serif Heading on Sketch */}
+          <div
+            ref={ideaTitleRef}
+            className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center pointer-events-none"
+          >
+            <span className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#1c1b18]/60 mb-3">
+              Softlife Editorial · Blog Types
+            </span>
+            <h1
+              className="text-4xl sm:text-6xl lg:text-7xl font-normal uppercase tracking-tight"
+              style={{
+                fontFamily: "var(--font-1)",
+                color: "#141413",
+              }}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to the house
-            </Link>
-            <div className="blogs__hero-item flex items-center gap-3">
-              <span className="m-badge" style={{ color: "var(--color-3)" }}>
-                Slow Reads · {blogPosts.length} Dispatches
-              </span>
-            </div>
+              FROM AN IDEA
+            </h1>
+            <p className="mt-5 text-[11px] uppercase tracking-[0.24em] text-[#1c1b18]/50">
+              Scroll to reveal ↓
+            </p>
           </div>
 
+          {/* Rising & Expanding Full-Color Sanctuary Layer */}
           <div
-            className="m-rule mb-8"
-            style={{ color: "var(--color-3)" }}
+            ref={revealWrapRef}
+            className="absolute inset-0 w-full h-full will-change-[clip-path]"
+            style={{ clipPath: "inset(78% 23% 0% 23%)" }}
           >
-            <span
-              className="m-rule__line blogs__rule-line origin-right"
-              aria-hidden="true"
+            <img
+              src="/images/idea-real.jpg"
+              alt="Sunlit arched indoor conservatory pool lounge"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
-            <span className="m-rule__label">The Reading Room Archive</span>
-            <span
-              className="m-rule__line blogs__rule-line origin-left"
-              aria-hidden="true"
-            />
-          </div>
+            <div className="absolute inset-0 bg-black/25" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-10 border-b border-oxblood/15">
-            <div className="lg:col-span-8 blogs__hero-item">
-              <h1 className="m-text-2" style={{ color: "var(--color-3)" }}>
-                Notes, essays &amp;{" "}
-                <b className="blogs__embolden inline-block">blog types</b>
-              </h1>
-            </div>
-            <div className="lg:col-span-4 blogs__hero-item">
-              <p className="m-text-6 text-oxblood/85">
-                Printed dispatches from 14 Linden Row—browse dynamically by mood,
-                ritual, movement, or supper table conversation.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Scroll-Scrubbed Kinetic Editorial Ribbon */}
-        <div
-          className="overflow-hidden py-7 sm:py-9 select-none border-b border-oxblood/10"
-          aria-hidden="true"
-        >
-          <p
-            className="blogs__marquee-track whitespace-nowrap font-serif tracking-tight uppercase text-2xl sm:text-4xl lg:text-5xl opacity-25"
-            style={{ color: "var(--color-3)" }}
-          >
-            Essays · Rituals · Body &amp; Movement · Thursday Evenings ·
-            Conversations · Slow Sunday Reading · 14 Linden Row · Essays ·
-            Rituals ·
-          </p>
-        </div>
-
-        {/* Dynamic Spotlight Carousel Stage */}
-        <section
-          className="mt-10 sm:mt-14"
-          style={{
-            paddingLeft: "var(--space-1)",
-            paddingRight: "var(--space-1)",
-          }}
-        >
-          <div
-            ref={spotlightRef}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center p-6 sm:p-10 lg:p-12 border border-oxblood/10 transition-colors duration-700"
-            style={{
-              backgroundColor: featuredPost.surfaceBg,
-              borderRadius: "var(--radius-1)",
-            }}
-          >
-            <div className="lg:col-span-5">
-              <div
-                className="overflow-hidden aspect-[4/5] max-w-md mx-auto lg:mx-0 shadow-lg"
-                style={{ borderRadius: "999px 999px 24px 24px" }}
-              >
-                <img
-                  ref={spotlightImgRef}
-                  src={featuredPost.image}
-                  alt={featuredPost.alt}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 flex flex-col items-start gap-5">
-              <div className="spotlight__stagger w-full flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="m-badge" style={{ color: "var(--color-3)" }}>
-                    Spotlight · {featuredPost.blogType}
-                  </span>
-                  <span className="m-text-3 text-oxblood/70">
-                    {featuredPost.author} · {featuredPost.readTime}
-                  </span>
-                </div>
-
-                {/* Spotlight Carousel Controls */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Previous featured essay"
-                    onClick={() =>
-                      setSpotlightIndex(
-                        (i) => (i - 1 + blogPosts.length) % blogPosts.length
-                      )
-                    }
-                    className="w-9 h-9 rounded-full border border-oxblood/25 flex items-center justify-center hover:bg-crimson hover:text-cream hover:border-crimson transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="text-xs font-semibold tracking-widest px-1 text-oxblood/70">
-                    {spotlightIndex + 1} / {blogPosts.length}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next featured essay"
-                    onClick={() =>
-                      setSpotlightIndex((i) => (i + 1) % blogPosts.length)
-                    }
-                    className="w-9 h-9 rounded-full border border-oxblood/25 flex items-center justify-center hover:bg-crimson hover:text-cream hover:border-crimson transition-colors"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
+            <div className="absolute inset-0 flex items-center justify-center px-6 text-center pointer-events-none">
               <h2
-                className="spotlight__stagger m-text-2"
+                ref={masterpieceTitleRef}
+                className="text-4xl sm:text-6xl lg:text-7xl font-normal uppercase tracking-tight drop-shadow-md"
                 style={{
-                  color: "var(--color-3)",
-                  fontSize: "clamp(2rem, 1.3rem + 2.6vw, 3.6rem)",
+                  fontFamily: "var(--font-1)",
+                  color: "#fcf8f2",
                 }}
               >
-                {featuredPost.title} <b>{featuredPost.boldWord}</b>
+                TO A MASTERPIECE
               </h2>
-
-              <p className="spotlight__stagger m-text-6 text-oxblood/85 max-w-2xl">
-                {featuredPost.excerpt}
-              </p>
-
-              <blockquote
-                className="spotlight__stagger pl-5 border-l-2 italic text-base sm:text-lg text-oxblood/80"
-                style={{ borderColor: "var(--color-3)" }}
-              >
-                &ldquo;{featuredPost.pullQuote}&rdquo;
-              </blockquote>
-
-              <div className="spotlight__stagger flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModalProgress(0);
-                    setActivePost(featuredPost);
-                  }}
-                  className="m-btn"
-                >
-                  <span className="m-btn__label">Read full essay</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => toggleSave(e, featuredPost.id)}
-                  className="btn-pill-outline text-xs py-3 px-5 inline-flex items-center gap-2"
-                >
-                  <Bookmark
-                    className={`w-3.5 h-3.5 ${
-                      savedIds.includes(featuredPost.id) ? "fill-current" : ""
-                    }`}
-                  />
-                  {savedIds.includes(featuredPost.id)
-                    ? "Saved in list"
-                    : "Save for later"}
-                </button>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* Dynamic Search + Blog Type Filter + Sort Bar */}
+        {/* ================================================================
+            PART 2: INTERACTIVE BLOG DISPATCHES ARCHIVE (#fcf8f2 Cream Ground)
+        ================================================================ */}
         <section
-          className="mt-14 sm:mt-20"
+          ref={directoryRef}
+          className="py-16 sm:py-24 border-t border-[#720808]/15"
           style={{
+            backgroundColor: "#fcf8f2",
+            color: "#720808",
             paddingLeft: "var(--space-1)",
             paddingRight: "var(--space-1)",
           }}
         >
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 mb-8 pb-6 border-b border-oxblood/15">
-            {/* Search & Quick Controls */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative flex-1 sm:flex-none sm:w-72">
-                <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-oxblood/50" />
+          {/* Filter + Search Header */}
+          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-8 border-b border-[#720808]/15 mb-12">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#a10728] font-semibold mb-2">
+                The Reading Room Dispatches
+              </p>
+              <h2
+                className="text-3xl sm:text-5xl font-light uppercase tracking-tight"
+                style={{ fontFamily: "var(--font-1)", color: "#a10728" }}
+              >
+                {selectedType === "All" ? "ALL BLOG TYPES" : selectedType}
+              </h2>
+            </div>
+
+            <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
+              {/* Search Box */}
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#720808]/45" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search essays, authors..."
-                  aria-label="Search blog essays"
-                  className="w-full pl-10 pr-9 py-2.5 rounded-full text-sm bg-transparent border border-oxblood/25 focus:outline-none focus:border-crimson transition-colors placeholder:text-oxblood/45"
+                  aria-label="Search essays"
+                  className="w-full pl-10 pr-9 py-2 bg-white/50 border border-[#720808]/20 rounded-[4px] text-sm text-[#720808] focus:outline-none focus:border-[#a10728] transition-colors placeholder:text-[#720808]/45"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-oxblood/60 hover:text-crimson"
+                    aria-label="Clear filter"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#720808]/60 hover:text-[#a10728]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setSortBy((s) => (s === "featured" ? "shortest" : "featured"))
-                }
-                className="px-4 py-2.5 rounded-full text-xs uppercase tracking-[0.14em] font-semibold border border-oxblood/25 hover:border-crimson transition-colors inline-flex items-center gap-1.5"
+              {/* Category Filter Tabs */}
+              <div
+                className="flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="Filter essays by blog type"
               >
-                <Sparkles className="w-3.5 h-3.5 text-crimson" />
-                {sortBy === "featured" ? "Sort: Featured" : "Sort: Quickest"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setOnlySaved((v) => !v)}
-                className="px-4 py-2.5 rounded-full text-xs uppercase tracking-[0.14em] font-semibold border transition-colors inline-flex items-center gap-1.5"
-                style={{
-                  backgroundColor: onlySaved ? "var(--color-2)" : "transparent",
-                  color: onlySaved ? "var(--color-1)" : "var(--color-2)",
-                  borderColor: onlySaved
-                    ? "var(--color-2)"
-                    : "rgba(114, 8, 8, 0.25)",
-                }}
-              >
-                <Bookmark
-                  className={`w-3.5 h-3.5 ${onlySaved ? "fill-current" : ""}`}
-                />
-                Saved ({savedIds.length})
-              </button>
-            </div>
-
-            {/* Blog Type Filter Tabs */}
-            <div
-              className="flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Filter articles by blog type"
-            >
-              {BLOG_TYPES.map((type) => {
-                const isSelected = selectedType === type;
-                const count =
-                  type === "All"
-                    ? blogPosts.length
-                    : blogPosts.filter((p) => p.blogType === type).length;
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedType(type)}
-                    className="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] font-semibold transition-all duration-300 border hover:-translate-y-0.5"
-                    style={{
-                      backgroundColor: isSelected
-                        ? "var(--color-3)"
-                        : "transparent",
-                      color: isSelected ? "var(--color-1)" : "var(--color-2)",
-                      borderColor: isSelected
-                        ? "var(--color-3)"
-                        : "rgba(114, 8, 8, 0.25)",
-                    }}
-                  >
-                    {type} <span className="opacity-70 ml-1">({count})</span>
-                  </button>
-                );
-              })}
+                {BLOG_TYPES.map((type) => {
+                  const isSelected = selectedType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setSelectedType(type)}
+                      className={`px-3.5 py-2 text-[11px] uppercase tracking-[0.16em] font-medium rounded-[4px] border transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#a10728] bg-[#a10728] text-[#fcf8f2]"
+                          : "border-[#720808]/20 bg-transparent text-[#720808]/80 hover:border-[#a10728]"
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Articles Grid with Staggered Setdown & 3D Tilt */}
+          {/* Dispatches Grid */}
           {filteredPosts.length === 0 ? (
-            <div
-              className="p-12 text-center border border-oxblood/15"
-              style={{
-                backgroundColor: "var(--color-5)",
-                borderRadius: "var(--radius-1)",
-              }}
-            >
-              <p className="m-text-4 mb-3" style={{ color: "var(--color-3)" }}>
-                No essays match this selection yet.
+            <div className="p-12 text-center border border-[#720808]/15 rounded-[4px] bg-[#f6e6e5]/40">
+              <p
+                className="text-2xl mb-4"
+                style={{ fontFamily: "var(--font-1)", color: "#a10728" }}
+              >
+                No essays match this search yet.
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSelectedType("All");
                   setSearchQuery("");
-                  setOnlySaved(false);
                 }}
-                className="m-btn mt-2"
+                className="px-6 py-2.5 rounded-full border border-[#a10728] text-xs uppercase tracking-[0.18em] text-[#a10728] hover:bg-[#a10728] hover:text-[#fcf8f2] transition-colors"
               >
-                <span className="m-btn__label">Reset filters</span>
+                Show all essays
               </button>
             </div>
           ) : (
-            <div
-              ref={gridRef}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-9"
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {filteredPosts.map((post) => {
                 const isSaved = savedIds.includes(post.id);
                 return (
@@ -686,19 +364,10 @@ export default function BlogsPage() {
                       setModalProgress(0);
                       setActivePost(post);
                     }}
-                    onMouseMove={handleCardPointerMove}
-                    onMouseLeave={handleCardPointerLeave}
-                    className="blogs__card group cursor-pointer flex flex-col justify-between p-6 border border-oxblood/10 will-change-transform shadow-sm hover:shadow-xl transition-shadow duration-500"
-                    style={{
-                      backgroundColor: post.surfaceBg,
-                      borderRadius: "var(--radius-1)",
-                    }}
+                    className="blogs__editorial-card group cursor-pointer flex flex-col justify-between p-6 rounded-[4px] border border-[#720808]/15 bg-white/40 hover:border-[#a10728] hover:bg-[#f6e6e5]/35 transition-all duration-300"
                   >
                     <div>
-                      <div
-                        className="relative overflow-hidden aspect-[4/4.3] mb-6"
-                        style={{ borderRadius: "999px 999px 20px 20px" }}
-                      >
+                      <div className="relative overflow-hidden aspect-[4/3] mb-6 rounded-[2px]">
                         <img
                           src={post.image}
                           alt={post.alt}
@@ -713,14 +382,12 @@ export default function BlogsPage() {
                               ? `Remove ${post.title} from saved list`
                               : `Save ${post.title}`
                           }
-                          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-300 hover:scale-110"
+                          className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-transform hover:scale-110"
                           style={{
                             backgroundColor: isSaved
-                              ? "var(--color-3)"
-                              : "rgba(252, 248, 243, 0.88)",
-                            color: isSaved
-                              ? "var(--color-1)"
-                              : "var(--color-2)",
+                              ? "#a10728"
+                              : "rgba(252, 248, 242, 0.88)",
+                            color: isSaved ? "#fcf8f2" : "#720808",
                           }}
                         >
                           <Bookmark
@@ -730,40 +397,36 @@ export default function BlogsPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span
-                          className="m-badge"
-                          style={{ color: "var(--color-3)" }}
-                        >
+                        <span className="m-badge" style={{ color: "#a10728" }}>
                           {post.blogType}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] font-semibold text-oxblood/65">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-[#720808]/60">
                           <Clock className="w-3 h-3" />
                           {post.readTime}
                         </span>
                       </div>
 
                       <h3
-                        className="m-text-4 mb-3"
-                        style={{ color: "var(--color-3)" }}
+                        className="text-2xl mb-3"
+                        style={{
+                          fontFamily: "var(--font-1)",
+                          color: "#a10728",
+                        }}
                       >
                         {post.title} <b>{post.boldWord}</b>
                       </h3>
 
-                      <p className="text-sm sm:text-[15px] leading-relaxed text-oxblood/80 mb-5">
+                      <p className="text-sm leading-relaxed text-[#720808]/80 mb-6">
                         {post.excerpt}
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-oxblood/15 flex items-center justify-between">
-                      <span className="m-text-3 text-oxblood/70">
+                    <div className="pt-4 border-t border-[#720808]/12 flex items-center justify-between">
+                      <span className="text-[11px] uppercase tracking-[0.15em] text-[#720808]/65">
                         {post.author} · {post.date}
                       </span>
-                      <span
-                        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-semibold group-hover:translate-x-1.5 transition-transform duration-300"
-                        style={{ color: "var(--color-3)" }}
-                      >
-                        Read
-                        <ArrowRight className="w-3.5 h-3.5" />
+                      <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-semibold text-[#a10728] group-hover:translate-x-1 transition-transform">
+                        Read <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </article>
@@ -771,69 +434,55 @@ export default function BlogsPage() {
               })}
             </div>
           )}
-        </section>
 
-        {/* Cross-navigation banner to Videos page */}
-        <section
-          className="mt-16 sm:mt-24"
-          style={{
-            paddingLeft: "var(--space-1)",
-            paddingRight: "var(--space-1)",
-          }}
-        >
-          <div
-            className="blogs__cross-banner p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            style={{
-              backgroundColor: "var(--color-4)",
-              borderRadius: "var(--radius-1)",
-            }}
-          >
+          {/* Cross-navigation banner to Videos page */}
+          <div className="mt-16 p-8 sm:p-12 rounded-[4px] border border-[#720808]/15 bg-[#fec6d3]/45 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
-              <p className="m-text-3 text-oxblood/75 mb-2">
-                Also from Linden Row
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#a10728] font-semibold mb-2">
+                Next Chapter · Moving Pictures
               </p>
               <h2
-                className="m-text-2"
-                style={{
-                  color: "var(--color-3)",
-                  fontSize: "clamp(1.75rem, 1.2rem + 2vw, 3rem)",
-                }}
+                className="text-2xl sm:text-4xl font-normal uppercase tracking-tight"
+                style={{ fontFamily: "var(--font-1)", color: "#a10728" }}
               >
-                Prefer moving pictures? <b>Watch house films</b>
+                Experience the house <b>in motion</b>
               </h2>
             </div>
             <Link href="/videos" className="m-btn shrink-0">
-              <span className="m-btn__label">Explore Videos</span>
+              <span className="m-btn__label">Explore Videos →</span>
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Dynamic Essay Reader Modal with Live Scroll Progress & Font Switcher */}
+      {/* Full Essay Reader Modal */}
       {activePost && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-oxblood/55 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
           onClick={() => setActivePost(null)}
         >
           <div
             onScroll={handleModalScroll}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-10 shadow-2xl border border-oxblood/15"
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-10 shadow-2xl border border-[#720808]/15"
             style={{
-              backgroundColor: "var(--color-1)",
-              borderRadius: "var(--radius-1)",
+              backgroundColor: "#fcf8f2",
+              color: "#2d2926",
+              borderRadius: "8px",
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Sticky Progress + Controls */}
             <div
-              className="sticky top-0 z-10 -mx-6 sm:-mx-10 -mt-6 sm:-mt-10 px-6 sm:px-10 py-4 mb-6 border-b border-oxblood/10 flex items-center justify-between backdrop-blur-md"
-              style={{ backgroundColor: "rgba(252, 248, 243, 0.92)" }}
+              className="sticky top-0 z-10 -mx-6 sm:-mx-10 -mt-6 sm:-mt-10 px-6 sm:px-10 py-4 mb-6 border-b border-[#2d2926]/15 flex items-center justify-between backdrop-blur-md"
+              style={{ backgroundColor: "rgba(252, 248, 242, 0.94)" }}
             >
               <div className="flex items-center gap-3">
-                <span className="m-badge" style={{ color: "var(--color-3)" }}>
+                <span
+                  className="m-badge"
+                  style={{ color: "var(--color-3)" }}
+                >
                   {activePost.blogType}
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-oxblood/65">
+                <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#2d2926]/70">
                   {modalProgress}% read
                 </span>
               </div>
@@ -842,8 +491,7 @@ export default function BlogsPage() {
                 <button
                   type="button"
                   onClick={() => setLargeText((v) => !v)}
-                  title="Toggle reading text size"
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold border border-oxblood/20 hover:border-crimson inline-flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#2d2926]/20 hover:border-[#a10728] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Type className="w-3.5 h-3.5" />
                   {largeText ? "Standard" : "Larger"}
@@ -852,15 +500,14 @@ export default function BlogsPage() {
                   type="button"
                   onClick={() => setActivePost(null)}
                   aria-label="Close essay"
-                  className="p-2 rounded-full border border-oxblood/20 hover:bg-pink-soft transition-colors"
-                  style={{ color: "var(--color-2)" }}
+                  className="p-2 rounded-full border border-[#2d2926]/20 hover:bg-[#a10728] hover:text-[#fcf8f3] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div
-                className="absolute bottom-0 left-0 h-[2px] transition-all duration-150"
+                className="absolute bottom-0 left-0 h-[3px] transition-all duration-150"
                 style={{
                   width: `${modalProgress}%`,
                   backgroundColor: "var(--color-3)",
@@ -868,24 +515,18 @@ export default function BlogsPage() {
               />
             </div>
 
-            <p className="m-text-3 text-oxblood/70 mb-3">
+            <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#2d2926]/65 mb-2">
               {activePost.author} · {activePost.date} · {activePost.readTime}
             </p>
 
             <h2
-              className="m-text-2 mb-6"
-              style={{
-                color: "var(--color-3)",
-                fontSize: "clamp(2rem, 1.4rem + 2.2vw, 3.2rem)",
-              }}
+              className="text-3xl sm:text-5xl mb-6"
+              style={{ fontFamily: "var(--font-1)", color: "var(--color-3)" }}
             >
               {activePost.title} <b>{activePost.boldWord}</b>
             </h2>
 
-            <div
-              className="overflow-hidden aspect-[16/9] mb-8"
-              style={{ borderRadius: "24px" }}
-            >
+            <div className="overflow-hidden aspect-[16/9] mb-8 rounded-[4px]">
               <img
                 src={activePost.image}
                 alt={activePost.alt}
@@ -894,18 +535,17 @@ export default function BlogsPage() {
             </div>
 
             <blockquote
-              className="p-5 mb-7 border-l-2 italic text-lg text-oxblood/90"
+              className="p-5 mb-7 border-l-4 italic text-lg"
               style={{
-                backgroundColor: "var(--color-5)",
                 borderColor: "var(--color-3)",
-                borderRadius: "0 16px 16px 0",
+                backgroundColor: "var(--color-5)",
               }}
             >
               &ldquo;{activePost.pullQuote}&rdquo;
             </blockquote>
 
             <div
-              className={`space-y-5 leading-relaxed text-oxblood/90 transition-all ${
+              className={`space-y-5 leading-relaxed text-[#2d2926]/90 transition-all ${
                 largeText ? "text-lg sm:text-[20px]" : "text-base sm:text-[17px]"
               }`}
             >
@@ -914,23 +554,23 @@ export default function BlogsPage() {
               ))}
             </div>
 
-            <div className="mt-8 pt-6 border-t border-oxblood/15 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-10 pt-6 border-t border-[#2d2926]/15 flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => openAdjacent(-1)}
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold hover:text-crimson transition-colors"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-bold hover:text-[#a10728] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Previous essay
               </button>
-              <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-oxblood/60">
+              <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#2d2926]/60">
                 <BookOpen className="w-4 h-4" />
                 softlife Reading Room
               </span>
               <button
                 type="button"
                 onClick={() => openAdjacent(1)}
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold hover:text-crimson transition-colors"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-bold hover:text-[#a10728] transition-colors cursor-pointer"
               >
                 Next essay
                 <ArrowRight className="w-4 h-4" />
