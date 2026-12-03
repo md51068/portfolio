@@ -458,3 +458,269 @@ export const faqs: FaqItem[] = [
     answer: "Simply fill out the visit form below or email us at hello@softlife.example. A member of our welcoming team will reply personally within 24 hours to schedule tea and a guided stroll through the rooms.",
   },
 ];
+
+export type BlogTypeCategory =
+  | "Essays"
+  | "Rituals"
+  | "Body"
+  | "Evenings"
+  | "Conversations"
+  | "Reading";
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  boldWord: string;
+  blogType: BlogTypeCategory;
+  readTime: string;
+  author: string;
+  date: string;
+  image: string;
+  alt: string;
+  surfaceBg: string;
+  excerpt: string;
+  pullQuote: string;
+  body: string[];
+}
+
+export interface VideoStory {
+  id: string;
+  title: string;
+  boldWord: string;
+  category: "Morning Club" | "Movement" | "Supper Club" | "Reading Room";
+  duration: string;
+  date: string;
+  director: string;
+  videoUrl: string;
+  poster: string;
+  surfaceBg: string;
+  description: string;
+}
+
+export const blogPosts: BlogPost[] = [
+  {
+    id: "two-hour-lunch",
+    title: "The case for the",
+    boldWord: "two-hour lunch",
+    blogType: "Rituals",
+    readTime: "4 min read",
+    author: "Margot Ellery",
+    date: "November 2026",
+    image:
+      "https://images.unsplash.com/photo-1693219672898-4b5c40e404c7?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Mnx8bG9uZyUyMGx1bmNoJTIwd2luZSUyMGdsYXNzZXMlMjBzdW5saWdodHxlbnwxfDB8fHwxNzkxMjEwNTgxfDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=900&q=80",
+    alt: "Two wine glasses casting long afternoon shadows across a sunlit dining table",
+    surfaceBg: "#f6e6e5",
+    excerpt:
+      "Why we made the dining table the biggest piece of furniture in the house, and what happens when nobody rushes back to their desk.",
+    pullQuote:
+      "Most good decisions at softlife are made after the plates are cleared and someone orders a pot of mint tea.",
+    body: [
+      "When we first leased 14 Linden Row, the architects suggested partitioning the ground floor into neat two-person booths for quick laptop lunches. Instead, we commissioned a four-metre oak refectory table that practically dares you to rush.",
+      "Across a calendar year, we noticed a curious pattern: the founders and writers who defended a quiet ninety-minute lunch didn't fall behind on deadlines. They came back to the afternoon with clearer judgment and half the anxiety.",
+      "Phones stay inside coat pockets. There is always warm sourdough, salted cultured butter, a seasonal broth or tart, and a bowl of chilled pears on the table by half past twelve.",
+    ],
+  },
+  {
+    id: "moving-without-measuring",
+    title: "Moving without",
+    boldWord: "measuring",
+    blogType: "Body",
+    readTime: "3 min read",
+    author: "Lola Vance",
+    date: "November 2026",
+    image:
+      "https://images.unsplash.com/photo-1747239202356-764770773c9a?auto=format&fit=crop&w=900&q=80",
+    alt: "A woman performing a reformer stretch in a warm sunlit studio with arched mirrors",
+    surfaceBg: "#dae9f7",
+    excerpt:
+      "Our morning coach on why we took the clocks off the studio walls and what happens to your form when you stop counting calories.",
+    pullQuote:
+      "Strength looks entirely different when it is built out of curiosity rather than penance.",
+    body: [
+      "Every reformer studio I ever taught in had a digital timer glowing crimson above the mirrors. People spent forty-five minutes watching the seconds crawl rather than noticing how their shoulders finally dropped away from their ears.",
+      "At softlife, the morning room has no clocks, no leaderboards, and no calorie tallies. You move while morning light shifts across the floorboards, then step outside onto the terrace while the pastries are still warm.",
+      "When movement stops feeling like an audit, consistency stops requiring willpower.",
+    ],
+  },
+  {
+    id: "thursday-nights-after-ten",
+    title: "Thursday nights,",
+    boldWord: "after ten",
+    blogType: "Evenings",
+    readTime: "5 min read",
+    author: "Clara Moss",
+    date: "October 2026",
+    image:
+      "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=900&q=80",
+    alt: "Friends raising glasses of red wine together around an evening supper table",
+    surfaceBg: "#fec6d3",
+    excerpt:
+      "Dispatches from supper club: the unexpected collaborations, the salt-crust sea bass, and the regulars who forget they were strangers at seven.",
+    pullQuote:
+      "Nobody here introduces themselves with a job title; by dessert, everyone knows what the person opposite them cares about most.",
+    body: [
+      "Every Thursday at half past seven, twenty seats fill around the dining room candles. Half of the table knows nobody when they sit down; by nine o'clock, decanters are being passed across linen without hesitation.",
+      "Our guest cooks design menus meant to linger over: whole roasted sea bass, charred leeks with hazelnut oil, and bitter-orange tart served long after ten.",
+      "The only house rule after sundown is simple: laptops are packed away, and nobody talks about quarterly targets.",
+    ],
+  },
+  {
+    id: "the-gentle-calendar",
+    title: "Twelve months of",
+    boldWord: "doing less",
+    blogType: "Essays",
+    readTime: "6 min read",
+    author: "Margot Ellery",
+    date: "October 2026",
+    image:
+      "https://images.unsplash.com/photo-1642543492530-872bdd96321e?auto=format&fit=crop&w=900&q=80",
+    alt: "A hand resting by an open white envelope on a wooden table",
+    surfaceBg: "#efe4d8",
+    excerpt:
+      "Why the obsession with quarter-by-quarter hustle drains our best creative instincts, and how we sync work to seasonal rhythms.",
+    pullQuote:
+      "Ambition doesn't require permanent urgency; it asks for deep seasons of focus paired with honest intervals of quiet.",
+    body: [
+      "For three winters in a row, I watched bright women burn through December as though January first were an exam they might fail. Every quiet gap in their week had been paved over with back-to-back calls.",
+      "When we mapped the house calendar at softlife, we started leaving whole weeks light on programming in August and late November. The surprise wasn't how much rest people took—it was how much braver their next projects became.",
+      "To build things that last, you need room around your thoughts before they hit the page.",
+    ],
+  },
+  {
+    id: "twelve-books-slow-sunday",
+    title: "Twelve books for a",
+    boldWord: "slow Sunday",
+    blogType: "Reading",
+    readTime: "8 min read",
+    author: "The Reading Room",
+    date: "September 2026",
+    image:
+      "https://images.unsplash.com/photo-1615976909545-a2d402c7dac3?auto=format&fit=crop&w=900&q=80",
+    alt: "A stack of pink and red books on a white table",
+    surfaceBg: "#bad4ed",
+    excerpt:
+      "The members' shortlist, from a sun-drenched Mediterranean mystery to the essay collection everyone underlined twice.",
+    pullQuote:
+      "Two thousand paperbacks, zero Wi-Fi passwords in sight, and armchairs that make three hours vanish quietly.",
+    body: [
+      "Upstairs past the staircase runner sits our quietest room. Members leave pencil notes inside paper bookmarks tucked at the back of each edition for the next reader who picks it up.",
+      "This autumn's most-borrowed shelf spans slim translated novellas, architectural diaries, and cookbooks meant to be read in the bath rather than followed strictly at the stove.",
+      "Leave your phone in the downstairs coatroom, pick a corner armchair by the bay window, and let the afternoon unfold at page speed.",
+    ],
+  },
+  {
+    id: "eight-hours-of-sleep",
+    title: "Why ambitious women",
+    boldWord: "sleep eight hours",
+    blogType: "Conversations",
+    readTime: "7 min read",
+    author: "The Softlife Table",
+    date: "September 2026",
+    image:
+      "https://images.unsplash.com/photo-1548191194-b3d4f051fd7d?auto=format&fit=crop&w=900&q=80",
+    alt: "A woman in a striped jumper reading in bed under a white blanket",
+    surfaceBg: "#f6e6e5",
+    excerpt:
+      "Four founders, an architect, and an essayist discuss exhaustion as an outdated status symbol and the quiet power of radical rest.",
+    pullQuote:
+      "Bragging about four hours of sleep used to signal importance; now it just sounds like someone hasn't figured out their boundaries.",
+    body: [
+      "Around the library fire last month, six members traded notes on how their careers shifted the moment they stopped treating fatigue as proof of dedication.",
+      "From closing studio doors at six sharp to setting weeklong auto-responders twice a year, the consensus was clear: well-rested leaders make kinder, sharper decisions.",
+      "Softness is not the opposite of ambition—it is the infrastructure that keeps it alive.",
+    ],
+  },
+];
+
+export const videoStories: VideoStory[] = [
+  {
+    id: "vid-morning-light",
+    title: "Morning coffee at",
+    boldWord: "Linden Row",
+    category: "Morning Club",
+    duration: "01:42",
+    date: "November 2026",
+    director: "Shot on 16mm · Lola Vance",
+    videoUrl: "https://assets.mixkit.co/videos/41865/41865-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1675125530909-15213f01a9e1?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#fec6d3",
+    description:
+      "7:30 AM inside the kitchen conservatory: warm filter pour-overs, folded morning papers, and quiet sunlight before London wakes.",
+  },
+  {
+    id: "vid-studio-flow",
+    title: "Slow-start",
+    boldWord: "studio flow",
+    category: "Movement",
+    duration: "02:15",
+    date: "November 2026",
+    director: "House Film · Studio Two",
+    videoUrl: "https://assets.mixkit.co/videos/4420/4420-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1747239202356-764770773c9a?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#bad4ed",
+    description:
+      "Unmeasured breath and reformer pacing in our arched upstairs studio—proof that morning movement can feel calm rather than punishing.",
+  },
+  {
+    id: "vid-thursday-supper",
+    title: "Thursday table by",
+    boldWord: "candlelight",
+    category: "Supper Club",
+    duration: "02:48",
+    date: "October 2026",
+    director: "Clara Moss & Guest Cooks",
+    videoUrl: "https://assets.mixkit.co/videos/45727/45727-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1688437307687-fe226bddfab1?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#f6e6e5",
+    description:
+      "Twenty seats, tall beeswax tapers, seasonal courses, and long table conversation running comfortably past ten o'clock.",
+  },
+  {
+    id: "vid-reading-room",
+    title: "Silent hours in the",
+    boldWord: "Reading Room",
+    category: "Reading Room",
+    duration: "01:58",
+    date: "October 2026",
+    director: "Archive Reel · Second Floor",
+    videoUrl: "https://assets.mixkit.co/videos/4948/4948-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1615976909545-a2d402c7dac3?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#dae9f7",
+    description:
+      "Turning linen pages under wool throws with zero laptops, zero notifications, and rain drumming lightly against the bay glass.",
+  },
+  {
+    id: "vid-espresso-ritual",
+    title: "The afternoon",
+    boldWord: "espresso ritual",
+    category: "Morning Club",
+    duration: "01:24",
+    date: "September 2026",
+    director: "House Kitchen · Barista Notes",
+    videoUrl: "https://assets.mixkit.co/videos/41859/41859-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1693219672898-4b5c40e404c7?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#efe4d8",
+    description:
+      "Pulling single-origin shots in the pantry before members close their laptops promptly at six and move toward the salon.",
+  },
+  {
+    id: "vid-late-table",
+    title: "Last pour of",
+    boldWord: "autumn supper",
+    category: "Supper Club",
+    duration: "02:09",
+    date: "September 2026",
+    director: "House Film · Dining Room",
+    videoUrl: "https://assets.mixkit.co/videos/45977/45977-720.mp4",
+    poster:
+      "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=900&q=80",
+    surfaceBg: "#fec6d3",
+    description:
+      "Laughter, clinking glasses, and warm kitchen light as the last course settles and regulars swap favourite weekend books.",
+  },
+];

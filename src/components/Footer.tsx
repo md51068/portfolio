@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 export default function Footer() {
   return (
@@ -68,6 +69,21 @@ export default function Footer() {
         </p>
         <ul className="footer__legal">
           <li>
+            <Link className="m-link" href="/blogs">
+              Blogs Type
+            </Link>
+          </li>
+          <li>
+            <Link className="m-link" href="/videos">
+              Videos
+            </Link>
+          </li>
+          <li>
+            <a className="m-link" href="/#faq">
+              FAQ
+            </a>
+          </li>
+          <li>
             <a className="m-link" href="#privacy">
               Privacy
             </a>
@@ -75,11 +91,6 @@ export default function Footer() {
           <li>
             <a className="m-link" href="#terms">
               Terms
-            </a>
-          </li>
-          <li>
-            <a className="m-link" href="#accessibility">
-              Accessibility
             </a>
           </li>
         </ul>

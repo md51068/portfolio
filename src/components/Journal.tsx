@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -87,9 +88,9 @@ export default function Journal() {
         <h2 className="m-text-2">
           Notes from the <b>reading room</b>
         </h2>
-        <a className="m-link" href="#journal">
+        <Link className="m-link" href="/blogs">
           All notes
-        </a>
+        </Link>
       </div>
       <div className="journal__layout">
         <div className="journal__poster m-surface" aria-hidden="true">
@@ -125,10 +126,10 @@ export default function Journal() {
           <li className="journal__entry">
             <div className="journal__thumb">
               <img
-                src="https://images.unsplash.com/photo-1765873998877-c93d9a941f6f?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTR8fHJlZm9ybWVyJTIwcGlsYXRlcyUyMHBpbmslMjBzdHVkaW98ZW58MXwwfHx8MTc5MTIxMDU4MXww&ixlib=rb-4.1.0&auto=format&fit=crop&w=600&q=80"
-                alt="Sunlight slanting across wooden floors in an empty studio"
-                width={4000}
-                height={6000}
+                src="https://images.unsplash.com/photo-1747239202356-764770773c9a?auto=format&fit=crop&w=600&q=80"
+                alt="A woman performing a reformer stretch in a warm sunlit studio with arched mirrors"
+                width={600}
+                height={800}
                 loading="lazy"
               />
             </div>
@@ -147,10 +148,10 @@ export default function Journal() {
           <li className="journal__entry">
             <div className="journal__thumb">
               <img
-                src="https://images.unsplash.com/photo-1763737213876-0f49615a676b?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTF8fHdvbWFuJTIwbGF1Z2hpbmclMjB3aW5lJTIwc3VwcGVyfGVufDF8MHx8fDE3OTEyMTA1ODF8MA&ixlib=rb-4.1.0&auto=format&fit=crop&w=600&q=80"
-                alt="Candlelight on glasses and a woman smiling across a crowded supper table"
-                width={3744}
-                height={5616}
+                src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=600&q=80"
+                alt="Friends raising glasses of red wine together around an evening supper table"
+                width={600}
+                height={400}
                 loading="lazy"
               />
             </div>

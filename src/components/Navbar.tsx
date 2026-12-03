@@ -2,13 +2,21 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { ShoppingBag, Menu, X } from "lucide-react";
+
+interface NavLinkItem {
+  label: string;
+  href: string;
+  isPage?: boolean;
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totalCount, setIsOpen } = useCart();
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,15 +26,17 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: "The week", href: "#week" },
-    { label: "Clubs", href: "#clubs" },
-    { label: "The board", href: "#board" },
-    { label: "Shop", href: "#shop" },
-    { label: "Journal", href: "#journal" },
-    { label: "Membership", href: "#membership" },
-    { label: "FAQ", href: "#faq" },
-    { label: "Visit", href: "#contact" },
+  const navLinks: NavLinkItem[] = [
+    { label: "The week", href: "/#week" },
+    { label: "Clubs", href: "/#clubs" },
+    { label: "The board", href: "/#board" },
+    { label: "Shop", href: "/#shop" },
+    { label: "Journal", href: "/#journal" },
+    { label: "Membership", href: "/#membership" },
+    { label: "FAQ", href: "/#faq" },
+    { label: "Visit", href: "/#contact" },
+    { label: "Blogs Type", href: "/blogs", isPage: true },
+    { label: "Videos", href: "/videos", isPage: true },
   ];
 
   return (
@@ -39,7 +49,7 @@ export default function Navbar() {
         }`}
       >
         <div
-          className="w-full flex items-center justify-between"
+          className="w-full flex items-center justify-between gap-4"
           style={{
             paddingLeft: "var(--space-1)",
             paddingRight: "var(--space-1)",
@@ -47,8 +57,8 @@ export default function Navbar() {
         >
           {/* Logo */}
           <Link
-            href="#"
-            className="flex items-center gap-1.5 text-2xl sm:text-3xl font-serif text-crimson tracking-tight font-medium group"
+            href="/"
+            className="flex items-center gap-1.5 text-2xl sm:text-3xl font-serif text-crimson tracking-tight font-medium group shrink-0"
           >
             <span>soft</span>
             <span className="font-bold relative">
@@ -64,20 +74,27 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-7 text-[13px] uppercase tracking-widest font-medium text-oxblood/80">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="hover:text-crimson transition-colors duration-200"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6 text-[11px] xl:text-[12.5px] uppercase tracking-[0.13em] font-medium text-oxblood/80 whitespace-nowrap">
+            {navLinks.map((link) => {
+              const isActive = link.isPage && pathname === link.href;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`transition-colors duration-200 hover:text-crimson ${
+                    isActive
+                      ? "text-crimson font-semibold underline decoration-crimson/60 underline-offset-4"
+                      : ""
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {/* Bag Button */}
             <button
               onClick={() => setIsOpen(true)}
@@ -93,12 +110,12 @@ export default function Navbar() {
             </button>
 
             {/* Join CTA */}
-            <a
-              href="#membership"
-              className="hidden sm:inline-flex btn-pill-primary text-xs py-2 px-5"
+            <Link
+              href="/#membership"
+              className="hidden sm:inline-flex btn-pill-primary text-xs py-2 px-5 whitespace-nowrap"
             >
               Join the club
-            </a>
+            </Link>
 
             {/* Mobile Menu Toggle */}
             <button
@@ -116,7 +133,13 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-cream/98 backdrop-blur-xl animate-fadeIn">
           <div className="p-6 flex items-center justify-between border-b border-oxblood/10">
-            <span className="font-serif text-2xl text-crimson">softlife</span>
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="font-serif text-2xl text-crimson"
+            >
+              softlife
+            </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
               className="p-2 text-oxblood hover:text-crimson"
@@ -127,30 +150,35 @@ export default function Navbar() {
           </div>
 
           <div className="flex-1 overflow-y-auto px-8 py-10 flex flex-col justify-between">
-            <div className="flex flex-col gap-6">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-serif text-3xl text-oxblood hover:text-crimson transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
+            <div className="flex flex-col gap-5">
+              {navLinks.map((link) => {
+                const isActive = link.isPage && pathname === link.href;
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`font-serif text-3xl transition-colors hover:text-crimson ${
+                      isActive ? "text-crimson font-semibold" : "text-oxblood"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </div>
 
             <div className="pt-8 border-t border-oxblood/15 space-y-4">
               <p className="text-xs uppercase tracking-widest text-oxblood/60 font-medium">
                 14 Linden Row, London W11 2QP
               </p>
-              <a
-                href="#membership"
+              <Link
+                href="/#membership"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full btn-pill-primary text-center justify-center"
               >
                 Become a member
-              </a>
+              </Link>
             </div>
           </div>
         </div>
